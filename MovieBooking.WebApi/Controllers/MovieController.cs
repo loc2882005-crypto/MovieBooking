@@ -42,10 +42,15 @@ public class MoviesController : ControllerBase
     }
 
     //API tạo phim mới
+
+    /*
+     fromBody : lấy dữ liệu gửi trong phần body của request
+     */
+
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateMovieDto request)
     {
-        var createdMovie = await _movieService.CreateMovieAsync(request);
+        var createdMovie = await _movieService.CreateMovieAsync(request);//gọi service để tạo phim mới
         return CreatedAtAction(nameof(GetById), new { id = createdMovie.Id }, createdMovie);//trả về HTTP 201
     }
 }

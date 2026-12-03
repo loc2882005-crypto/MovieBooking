@@ -5,6 +5,8 @@ namespace MovieBooking.WebApi.Controllers;
 
 [Route("api/[Controller]")]
 [ApiController]
+
+//kế thừa controllerBase. Lý do Web Api chỉ trả về dữ liệu JSON và mã trạng thái HTTP
 public class CinemaController : ControllerBase
 {
     private readonly ICinemaService _cinemaService;

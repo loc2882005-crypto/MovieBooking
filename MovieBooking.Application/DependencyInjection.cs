@@ -4,6 +4,8 @@ using MovieBooking.Application.Cinemas.Interfaces;
 using MovieBooking.Application.Cinemas.Services;
 using MovieBooking.Application.Movies.Interfaces;
 using MovieBooking.Application.Movies.Services;
+using MovieBooking.Application.ShowTimes.Interfaces;
+using MovieBooking.Application.ShowTimes.Services;
 
 namespace MovieBooking.Application;
 
@@ -20,6 +22,7 @@ public static class DependencyInjection
         //khi có thành phần yêu cầu IMovieService, DI sẽ cung cấp một đối tượng MovieService để xử lý
         services.AddScoped<IMovieService, MovieService>();
         services.AddScoped<ICinemaService, CinemaService>();
+        services.AddScoped<IShowtimeService, ShowtimeService>();
         
         return services;
     }

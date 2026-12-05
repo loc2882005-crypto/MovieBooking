@@ -26,7 +26,7 @@ namespace MovieBooking.Application.Cinemas.Services
                     Name = c.Name,
                     Address = c.Address,
                     City = c.City,
-                    Hotline = c.Hotline
+                    Hotline = c.Hotline ?? string.Empty
                 })
                 .ToListAsync();
         }
@@ -35,10 +35,10 @@ namespace MovieBooking.Application.Cinemas.Services
         {
             return await _context.Rooms
                 .AsNoTracking()
-                .Where(e => e.Id == CinemaId)
+                .Where(e => e.CinemaId == CinemaId)
                 .Select(r => new RoomDto
                 {
-                    Id = r.Id,
+                    CinemaId = r.CinemaId,
                     CinemaName = r.Cinema.Name,
                     Name = r.Name,
                     TotalRows = r.TotalRows,
@@ -64,7 +64,7 @@ namespace MovieBooking.Application.Cinemas.Services
                 Name = cinema.Name,
                 Address = cinema.Address,
                 City = cinema.City,
-                Hotline = cinema.Hotline
+                Hotline = cinema.Hotline ?? string.Empty
             };
         }
      
@@ -74,9 +74,9 @@ namespace MovieBooking.Application.Cinemas.Services
             var cinema = await _context.Cinemas.FindAsync(request.CinemaId);
             if(cinema == null)
             {
-                throw new KeyNotFoundException("Không tìm thấy cụm rạp có Id = {request.CinemaId}");
+                throw new KeyNotFoundException($"Không tìm thấy cụm rạp có Id = {request.CinemaId}");
             }
-            if(request.TotalRows < 1 || request.TotalColumns > 26 || request.TotalColumns < 1 || request.TotalColumns > 30)
+            if(request.TotalRows < 1 || request.TotalRows > 26 || request.TotalColumns < 1 || request.TotalColumns > 30)
             {
                 throw new ArgumentException("Số hàng phải từ 1-26 và số cột phải từ 1-30");
             }
@@ -84,7 +84,7 @@ namespace MovieBooking.Application.Cinemas.Services
             var room = new Room
             {
                 CinemaId = cinema.Id,
-                Name = cinema.Name,
+                Name = request.Name,
                 TotalRows = request.TotalRows,
                 TotalColumns = request.TotalColumns
             };

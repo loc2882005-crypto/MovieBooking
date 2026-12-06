@@ -15,9 +15,31 @@ public class BookingService : IBookingService
     {
         _context = context;
     }
-    public Task CancelBookingAsync(int bookingId)
+    public async Task CancelBookingAsync(int bookingId)
     {
-        throw new NotImplementedException();
+        var booking = await _context.Bookings
+        .Include(b => b.Showtime)
+        .Include(b => b.BookingDetails)
+        .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+        if(booking == null)
+        {
+            throw new KeyNotFoundException($"Không tìm thấy đơn đặt vé có Id = {bookingId}");
+        }
+        if (booking.Status == BookingStatus.Cancelled)
+        {
+            throw new InvalidOperationException("Đơn đặt vé này đã được hủy trước đó.");
+        }
+
+        if (booking.Showtime.StartTime <= DateTime.Now)
+        {
+            throw new InvalidOperationException("Không thể hủy vé khi suất chiếu đã bắt đầu hoặc đã kết thúc.");
+        }
+
+        booking.Status = BookingStatus.Cancelled;
+        _context.BookingDetails.RemoveRange(booking.BookingDetails);
+
+        await _context.SaveChangesAsync();
     }
 
     public async Task<BookingDto> CreateBookingAsync(CreateBookingDto request)
@@ -33,7 +55,7 @@ public class BookingService : IBookingService
         // (Sẽ nối vào bảng Users / Identity khi làm module Đăng nhập ở Giai đoạn 4)
         if (string.IsNullOrWhiteSpace(request.UserId))
         {
-            throw new ArgumentException("UserId phải lớn hơn 0.");
+            throw new ArgumentException("UserId không được để trống!");
         }
 
         var showtime = await _context.Showtimes
@@ -104,7 +126,9 @@ public class BookingService : IBookingService
         }
         var booking = new Booking
         {
-            UserId = request.UserId,
+            BookingCode =$"BK-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}",
+            UserId = request.UserId.Trim(),
+            ShowtimeId=showtime.Id,
             BookingDate = DateTime.Now, // Nếu Entity Booking đặt là CreatedAt thì sửa lại thành CreatedAt
             TotalAmount = totalAmount,
             Status = BookingStatus.Confirmed,
@@ -126,6 +150,7 @@ public class BookingService : IBookingService
         return new BookingDto
         {
             Id = booking.Id,
+            BookingCode = booking.BookingCode,
             UserId = booking.UserId,
             MovieTitle = showtime.Movie.Title,
             CinemaName = showtime.Room.Cinema.Name,
@@ -139,8 +164,39 @@ public class BookingService : IBookingService
 
     }
 
-    public Task<List<BookingDto>> GetBookingByUserIdAsync(string userId)
+    public async Task<List<BookingDto>> GetBookingByUserIdAsync(string userId)
     {
-        throw new NotImplementedException();
+        if(string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("UserId không được để trống.");
+
+        string nomalizeUserId = userId.Trim();
+        return await _context.Bookings
+            .AsNoTracking()
+            .Where(b => b.UserId == nomalizeUserId)
+            .OrderByDescending(b => b.BookingDate)
+            .Select(b => new BookingDto
+            {
+                Id = b.Id,
+                BookingCode = b.BookingCode,
+                UserId = b.UserId,
+                MovieTitle = b.Showtime.Movie.Title,//khi select, EF nhìn vào các navigation properties và sẽ tự động sinh các lệnh inner join dưới SQL Server
+                CinemaName = b.Showtime.Room.Cinema.Name,
+                RoomName = b.Showtime.Room.Name,
+                ShowtimeStart = b.Showtime.StartTime,
+                BookingDate = b.BookingDate,
+                TotalAmount = b.TotalAmount,
+                Status = b.Status.ToString(),//chuyển kiểu Enum(0,1,2) thành các chữ dễ đọcM
+                Seats = b.BookingDetails
+                        .OrderBy(bd=> bd.Seat.SeatCode)
+                        .Select(bd=> new BookingSeatDetailDto
+                        {
+                            SeatId = bd.SeatId,
+                            SeatCode = bd.Seat.SeatCode,
+                            SeatType = bd.Seat.SeatType.ToString(),
+                            Price = bd.Price
+                        }).ToList()
+                        
+            }).ToListAsync();
+        
     }
 }

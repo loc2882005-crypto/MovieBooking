@@ -38,6 +38,7 @@ namespace MovieBooking.Application.Cinemas.Services
                 .Where(e => e.CinemaId == CinemaId)
                 .Select(r => new RoomDto
                 {
+                    Id = r.Id,
                     CinemaId = r.CinemaId,
                     CinemaName = r.Cinema.Name,
                     Name = r.Name,

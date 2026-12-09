@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
 using MovieBooking.Application.Movies.DTOs;
 using MovieBooking.Application.Movies.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace MovieBooking.WebApi.Controllers;
 
@@ -47,6 +50,7 @@ public class MoviesController : ControllerBase
      fromBody : lấy dữ liệu gửi trong phần body của request
      */
 
+    [Authorize(Roles ="Admin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateMovieDto request)
     {

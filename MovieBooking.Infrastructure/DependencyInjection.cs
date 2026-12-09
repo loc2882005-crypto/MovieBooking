@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MovieBooking.Application.Common.Interfaces;
 using MovieBooking.Infrastructure.Persistence;
+using MovieBooking.Infrastructure.Authentication;
 
 namespace MovieBooking.Infrastructure;
 
@@ -28,7 +29,8 @@ public static class DependencyInjection
         //bất cứ khi nào Application yêu cầu IApplicationDbContext, hãy lấy đối tượng ApplicationDbContext đã đăng ký ở trên để đưa cho nó
         services.AddScoped<IApplicationDbContext>(
             provider => provider.GetRequiredService<ApplicationDbContext>());//đảm báo trong cùng một HTTP request, hệ thống luôn tái sử dụng đúng 1 đối tượng là ApplicationDbContext duy nhât
-
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         return services;
     }
 }

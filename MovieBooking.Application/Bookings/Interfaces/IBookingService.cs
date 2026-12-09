@@ -7,6 +7,6 @@ namespace MovieBooking.Application.Bookings.Interfaces
     {
        Task<BookingDto> CreateBookingAsync(CreateBookingDto request);
        Task<List<BookingDto>> GetBookingByUserIdAsync(string userId);
-       Task CancelBookingAsync(int bookingId);
+       Task CancelBookingAsync(int bookingId,string? currentUserId = null, bool isAdmin = false);
     }
 }

@@ -24,6 +24,7 @@ namespace MovieBooking.Application.Common.Interfaces
         DbSet<Showtime> Showtimes { get; }
         DbSet<Booking> Bookings { get; }
         DbSet<BookingDetail> BookingDetails { get; }
+        DbSet<User> Users { get; }
 
         /*
          SaveChangesAsync là lệnh thực thi bất đồng bộ (async/await) để đẩy toàn bộ thay đổi xuống SQL Server.

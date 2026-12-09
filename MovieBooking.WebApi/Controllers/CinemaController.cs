@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
 using MovieBooking.Application.Cinemas.DTOs;
 using MovieBooking.Application.Cinemas.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 namespace MovieBooking.WebApi.Controllers;
 
 [Route("api/[Controller]")]
@@ -20,6 +22,7 @@ public class CinemaController : ControllerBase
         var cinema = await _cinemaService.getAllCinemaAsync();
         return Ok(cinema);
     }
+    [Authorize(Roles ="Admin")]
     [HttpPost]
     public async Task<IActionResult> CreateCinema([FromBody] CreateCinemaDto request)
     {
@@ -34,6 +37,7 @@ public class CinemaController : ControllerBase
         return Ok(rooms);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("rooms")]
     public async Task<IActionResult> CreateRoom([FromBody] CreateRoomDto request)
     {

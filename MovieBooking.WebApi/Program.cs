@@ -1,5 +1,9 @@
-﻿using MovieBooking.Application;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using MovieBooking.Application;
 using MovieBooking.Infrastructure;
+using System.Text;
+using Microsoft.OpenApi.Models;
 
 namespace MovieBooking.WebApi
 {
@@ -14,12 +18,63 @@ namespace MovieBooking.WebApi
             builder.Services.AddApplicationServices();
 
 
+            //Khối 1 : Cấu hình  trạm kiểm tra thẻ bài JWT khi Client gửi request lên
+            string secretKey = builder.Configuration["JwtSettings:SecretKey"]
+                ?? throw new InvalidOperationException("Chưa cấu hình JwtSettings:SecretKey trong appsettings.json");
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(option =>
+                {
+                    option.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
+                        ValidAudience = builder.Configuration["JwtSettings:Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+                        ClockSkew = TimeSpan.Zero //hết hạn đúng từng giây
+
+
+                    };
+                });
+
+
+
             // Add services to the container.
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
-            builder.Services.AddSwaggerGen();
+
+            //Khối 2 : Cấu hình nút ổ khóa "Authorize" trên giao diện Swagger UI
+
+            builder.Services.AddSwaggerGen(option =>
+            {
+                option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Chỉ cần dán chuỗi token vào bên dưới(Không cần gõ chữ Bearer)."
+                });
+                option.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<String>()
+                    }
+                });
+            });
 
             var app = builder.Build();
 
@@ -34,6 +89,7 @@ namespace MovieBooking.WebApi
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

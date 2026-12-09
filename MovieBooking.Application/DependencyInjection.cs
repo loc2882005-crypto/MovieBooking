@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using MovieBooking.Application.Auth.Interfaces;
+using MovieBooking.Application.Auth.Services;
 using MovieBooking.Application.Bookings.Interfaces;
 using MovieBooking.Application.Bookings.Services;
 using MovieBooking.Application.Cinemas.DTOs;
@@ -26,7 +28,7 @@ public static class DependencyInjection
         services.AddScoped<ICinemaService, CinemaService>();
         services.AddScoped<IShowtimeService, ShowtimeService>();
         services.AddScoped<IBookingService, BookingService>();
-        
+        services.AddScoped<IAuthService, AuthService>();      
         return services;
     }
 }

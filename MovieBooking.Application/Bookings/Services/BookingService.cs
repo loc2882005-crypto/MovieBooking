@@ -15,7 +15,7 @@ public class BookingService : IBookingService
     {
         _context = context;
     }
-    public async Task CancelBookingAsync(int bookingId)
+    public async Task CancelBookingAsync(int bookingId,string? currentUserId = null, bool isAdmin = false)
     {
         var booking = await _context.Bookings
         .Include(b => b.Showtime)
@@ -26,6 +26,13 @@ public class BookingService : IBookingService
         {
             throw new KeyNotFoundException($"Không tìm thấy đơn đặt vé có Id = {bookingId}");
         }
+
+        //chốt chặn IDOR : chỉ chính chủ đặt vé hoặc Admim mới được phép hủy
+        if(!isAdmin && !string.IsNullOrEmpty(currentUserId) && booking.UserId != currentUserId)
+        {
+            throw new UnauthorizedAccessException("Bạn không có quyền hủy đơn đặt vé của người khác.");
+        }
+
         if (booking.Status == BookingStatus.Cancelled)
         {
             throw new InvalidOperationException("Đơn đặt vé này đã được hủy trước đó.");
@@ -35,6 +42,8 @@ public class BookingService : IBookingService
         {
             throw new InvalidOperationException("Không thể hủy vé khi suất chiếu đã bắt đầu hoặc đã kết thúc.");
         }
+
+        
 
         booking.Status = BookingStatus.Cancelled;
         _context.BookingDetails.RemoveRange(booking.BookingDetails);

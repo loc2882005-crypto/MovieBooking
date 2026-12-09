@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
 using MovieBooking.Application.Showtimes.DTOs;
 using MovieBooking.Application.ShowTimes.Interfaces;
 using MovieBooking.Application.ShowTimes.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MovieBooking.WebApi.Controllers;
 
@@ -23,6 +25,7 @@ public class ShowtimesController : ControllerBase
         return Ok(showtimes);
     }
 
+    [Authorize(Roles ="Admin")]
     [HttpPost]
     public async Task<IActionResult> CreateShowtime([FromBody] CreateShowtimeDto request)
     {

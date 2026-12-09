@@ -30,6 +30,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Showtime> Showtimes => Set<Showtime>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingDetail> BookingDetails => Set<BookingDetail>();
+    public DbSet<User> Users => Set<User>();
+
 
 
     //thiết lập dữ liệu trong OnModelCreating(Fluent API)
@@ -66,6 +68,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         modelBuilder.Entity<BookingDetail>()
             .HasIndex(bd => new { bd.ShowtimeId, bd.SeatId })
             .IsUnique();
+
+        //Đảm bảo mỗi email chỉ đăng ký được 1 tài khoản duy nhất & tối ưu tốc độ tìm kiếm khi Login
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+         
 
         // 3. Cấu hình DeleteBehavior.Restrict tránh lỗi Multiple Cascade Paths của SQL Server
         foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))

@@ -80,7 +80,7 @@ public class BookingsController : ControllerBase
         }
         catch (KeyNotFoundException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return NotFound(new { message = ex.Message });
         }
     }
 }

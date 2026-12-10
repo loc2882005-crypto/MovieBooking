@@ -1,0 +1,85 @@
+﻿body {
+    background-color: #121418;
+    color: #e9ecef;
+}
+
+.movie-card {
+    background-color: #1e2229;
+    border: 1px solid #2d323c;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+    .movie-card:hover {
+        transform: translateY(-4px);
+        border-color: #ffc107;
+    }
+
+.movie-poster {
+    height: 280px;
+    object-fit: cover;
+    background-color: #2a2e37;
+}
+
+/* Thanh màn hình rạp chiếu uốn cong */
+.cinema-screen {
+    background: linear-gradient(180deg, #ffffff 0%, #6c757d 100%);
+    height: 10px;
+    width: 75%;
+    margin: 0 auto 8px auto;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.35);
+}
+
+/* Nút ghế ngồi trên sơ đồ */
+.seat-btn {
+    width: 42px;
+    height: 38px;
+    margin: 4px;
+    border-radius: 8px 8px 4px 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+/* 1. Ghế Thường (SeatType === "Standard") */
+.seat-standard {
+    background-color: #343a40;
+    border-color: #6c757d;
+    color: #f8f9fa;
+}
+
+/* 2. Ghế VIP (SeatType === "VIP") */
+.seat-vip {
+    background-color: #3b2e14;
+    border-color: #ffc107;
+    color: #ffc107;
+}
+
+/* 3. Ghế khách đang tích chọn */
+.seat-selected {
+    background-color: #198754 !important;
+    border-color: #20c997 !important;
+    color: #ffffff !important;
+    transform: scale(1.08);
+}
+
+/* 4. Ghế đã có người đặt (IsBooked === true) */
+.seat-booked {
+    background-color: #5c1e24 !important;
+    border-color: #842029 !important;
+    color: #adb5bd !important;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* Ô chú thích màu ghế */
+.legend-box {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 6px;
+}

@@ -88,6 +88,10 @@ namespace MovieBooking.WebApi
             }
 
             app.UseHttpsRedirection();
+            // Tự động tìm file index.html khi truy cập đường dẫn gốc https://localhost:7073/
+            app.UseDefaultFiles();
+            // Cho phép trình duyệt tải các file tĩnh (.html, .css, .js, ảnh) trong thư mục wwwroot
+            app.UseStaticFiles();
 
             app.UseAuthentication();
             app.UseAuthorization();

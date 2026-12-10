@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MovieBooking — Đặt Vé Xem Phim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!-- 1. THANH NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-warning" href="#">🎬 MovieBooking</a>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Hiển thị khi CHƯA đăng nhập -->
+                <div id="nav-guest">
+                    <button class="btn btn-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#authModal">
+                        Đăng nhập / Đăng ký
+                    </button>
+                </div>
+
+                <!-- Hiển thị khi ĐÃ đăng nhập -->
+                <div id="nav-user" class="d-none d-flex align-items-center gap-2">
+                    <span id="user-greeting" class="text-light small me-2"></span>
+                    <button id="btn-my-bookings" class="btn btn-outline-info btn-sm">🎟️ Vé của tôi</button>
+                    <button id="btn-logout" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. NỘI DUNG CHÍNH -->
+    <main class="container py-4">
+        <!-- Hộp thông báo chung -->
+        <div id="alert-box" class="alert d-none" role="alert"></div>
+
+        <!-- KHU VỰC 1: DANH SÁCH PHIM -->
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="text-warning mb-0">🍿 Phim Đang Chiếu</h4>
+                <a href="/swagger" target="_blank" class="btn btn-sm btn-outline-secondary">Mở Swagger API</a>
+            </div>
+            <div id="movies-list" class="row g-3">
+                <p class="text-secondary">Đang tải danh sách phim...</p>
+            </div>
+        </section>
+
+        <!-- KHU VỰC 2: SUẤT CHIẾU CỦA PHIM ĐANG CHỌN -->
+        <section id="showtimes-section" class="card bg-dark text-light border-secondary mb-4 d-none">
+            <div class="card-body">
+                <h5 class="card-title text-info mb-3">
+                    🕒 Suất chiếu phim: <span id="selected-movie-title" class="text-warning"></span>
+                </h5>
+                <div id="showtimes-list" class="d-flex flex-wrap gap-2"></div>
+            </div>
+        </section>
+
+        <!-- KHU VỰC 3: SƠ ĐỒ GHẾ & ĐẶT VÉ -->
+        <section id="seatmap-section" class="card bg-dark text-light border-secondary mb-4 d-none">
+            <div class="card-body">
+                <h5 class="card-title text-info mb-1">💺 Chọn Ghế Ngồi</h5>
+                <p id="selected-showtime-info" class="text-secondary small mb-4"></p>
+
+                <!-- Màn hình chiếu -->
+                <div class="text-center mb-4">
+                    <div class="cinema-screen"></div>
+                    <small class="text-secondary fw-semibold">MÀN HÌNH CHIẾU</small>
+                </div>
+
+                <!-- Chú thích loại ghế -->
+                <div class="d-flex justify-content-center flex-wrap gap-4 mb-3 small">
+                    <div><span class="legend-box seat-standard" style="border:2px solid #6c757d;"></span>Ghế Thường</div>
+                    <div><span class="legend-box seat-vip" style="border:2px solid #ffc107;"></span>Ghế VIP (+20.000đ)</div>
+                    <div><span class="legend-box seat-selected"></span>Đang chọn</div>
+                    <div><span class="legend-box seat-booked"></span>Đã đặt</div>
+                </div>
+
+                <!-- Nơi JS tự động vẽ ma trận ghế theo RowLabel (A, B, C...) -->
+                <div id="seat-grid" class="d-flex flex-column align-items-center overflow-auto py-2 mb-4"></div>
+
+                <!-- Thanh chốt đơn đặt vé -->
+                <div class="border-top border-secondary pt-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div>Ghế đang chọn: <strong id="selected-seats-text" class="text-warning">Chưa chọn</strong></div>
+                        <div>Tổng tiền tạm tính (Server sẽ tính lại khi chốt): <strong id="total-price-text" class="text-success fs-5">0 đ</strong></div>
+                    </div>
+                    <button id="btn-confirm-booking" class="btn btn-success fw-bold px-4" disabled>
+                        ✅ Xác Nhận Đặt Vé
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 3. MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-warning">Tài Khoản MovieBooking</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="auth-error" class="alert alert-danger py-2 small d-none"></div>
+
+                    <!-- Tabs chuyển đổi Đăng nhập / Đăng ký -->
+                    <ul class="nav nav-tabs border-secondary mb-3" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active text-warning bg-transparent" data-bs-toggle="tab" data-bs-target="#tab-login" type="button">Đăng nhập</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-light bg-transparent" data-bs-toggle="tab" data-bs-target="#tab-register" type="button">Đăng ký</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Form Đăng nhập -->
+                        <div class="tab-pane fade show active" id="tab-login">
+                            <form id="login-form">
+                                <div class="mb-3">
+                                    <label class="form-label small">Email</label>
+                                    <input type="email" id="login-email" class="form-control bg-secondary text-light border-0" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small">Mật khẩu</label>
+                                    <input type="password" id="login-password" class="form-control bg-secondary text-light border-0" required />
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 fw-bold">Đăng Nhập</button>
+                            </form>
+                        </div>
+
+                        <!-- Form Đăng ký -->
+                        <div class="tab-pane fade" id="tab-register">
+                            <form id="register-form">
+                                <div class="mb-3">
+                                    <label class="form-label small">Họ và tên</label>
+                                    <input type="text" id="reg-fullname" class="form-control bg-secondary text-light border-0" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small">Email</label>
+                                    <input type="email" id="reg-email" class="form-control bg-secondary text-light border-0" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small">Mật khẩu (tối thiểu 6 ký tự)</label>
+                                    <input type="password" id="reg-password" class="form-control bg-secondary text-light border-0" required />
+                                </div>
+                                <button type="submit" class="btn btn-info w-100 fw-bold">Tạo Tài Khoản</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL VÉ CỦA TÔI -->
+    <div class="modal fade" id="myBookingsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-info">🎟️ Lịch Sử Vé Của Tôi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="my-bookings-list">
+                    <p class="text-secondary">Đang tải dữ liệu...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
